@@ -325,13 +325,55 @@
   }
 
   function endShot() {
-    if (shot && shot.scored.size === 0) { streak = 0; updateHud(); }
+    if (shot && shot.scored.size === 0) { streak = 0; misses += 1; heckle(); updateHud(); }
     ball.live = false;
     ball.alpha = 1;
     // fade out, respawn
     fadeOut = .35;
   }
   let fadeOut = 0;
+
+  // escalating trash talk for consecutive misses; resets on any bucket
+  const HECKLES = ['Almost!', 'Get the form right.', 'Okay, what is going on?', 'OH MY GOODNESS, VALENTINE!'];
+  let misses = 0, heckleMsg = null;
+  function heckle() {
+    const lvl = Math.min(misses, HECKLES.length) - 1;
+    heckleMsg = { text: HECKLES[lvl], lvl, t: 0 };
+    if (lvl === HECKLES.length - 1) {
+      shake = 10 * S;
+      tone(392, .22, 'sawtooth', .05, -40);
+      setTimeout(() => tone(330, .22, 'sawtooth', .05, -40), 230);
+      setTimeout(() => tone(262, .6, 'sawtooth', .05, -90), 460);
+    } else {
+      tone(180, .18, 'triangle', .06, -50);
+    }
+  }
+  function drawHeckle(dt) {
+    if (!heckleMsg) return;
+    const m = heckleMsg, life = m.lvl === HECKLES.length - 1 ? 2.6 : 1.9;
+    m.t += dt;
+    if (m.t > life) { heckleMsg = null; return; }
+    const pop = Math.min(1, m.t / .18), scale = .6 + .4 * pop + (m.t < .3 ? Math.sin(m.t / .3 * Math.PI) * .08 : 0);
+    const alpha = m.t > life - .4 ? (life - m.t) / .4 : 1;
+    const big = m.lvl === HECKLES.length - 1;
+    let size = (big ? 46 : 30 + m.lvl * 3) * Math.max(.8, S);
+    ctx.font = `700 ${size}px "Inter Tight", sans-serif`;
+    let w = ctx.measureText(m.text).width;
+    if (w > W - 40) { size *= (W - 40) / w; ctx.font = `700 ${size}px "Inter Tight", sans-serif`; w = W - 40; }
+    const cx = mobile ? W / 2 : hoops.reduce((a, h) => a + h.cx, 0) / hoops.length;
+    const x = Math.max(w * .55 + 24, Math.min(W - w * .55 - 24, cx));
+    const y = FLOOR - 70 * S - (big ? Math.sin(m.t * 20) * 3 : 0);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y); ctx.scale(scale, scale);
+    if (big) ctx.rotate(Math.sin(m.t * 14) * .03);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 6; ctx.strokeStyle = COLORS.ink; ctx.lineJoin = 'round';
+    ctx.strokeText(m.text, 0, 0);
+    ctx.fillStyle = big ? COLORS.orange : COLORS.paper;
+    ctx.fillText(m.text, 0, 0);
+    ctx.restore();
+  }
 
   function score(h) {
     const swish = !shot.touched;
@@ -340,6 +382,7 @@
     const pts = h.pts + (swish ? 1 : 0) + (streak >= 3 ? 1 : 0);
     total += pts;
     if (total > best) { best = total; localStorage.setItem('mf-best', String(best)); }
+    misses = 0; heckleMsg = null;
     const first = !unlocked.has(h.id);
     unlocked.add(h.id);
     h.net = 1; h.glow = 1; shake = 7 * S;
@@ -538,6 +581,7 @@
     }
     ctx.globalAlpha = 1;
     floaters = floaters.filter(f => f.t < 1.4);
+    drawHeckle(dt);
     ctx.restore();
   }
 
@@ -594,5 +638,5 @@
     total = saved.total; streak = saved.streak; unlocked.clear(); saved.un.forEach(u => unlocked.add(u)); updateHud();
     fadeOut = 0; spawn(true);
     return hit;
-  }, place: (x) => { ball.x = x * W; ball.y = FLOOR - BR; ball.alpha = 1; hasShot = true; }, state: () => ({ total, streak, unlocked: [...unlocked], ball: { ...ball } }) };
+  }, miss: () => { misses += 1; heckle(); }, place: (x) => { ball.x = x * W; ball.y = FLOOR - BR; ball.alpha = 1; hasShot = true; }, state: () => ({ total, streak, unlocked: [...unlocked], ball: { ...ball } }) };
 })();
