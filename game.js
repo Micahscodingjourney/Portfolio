@@ -174,7 +174,7 @@
   // ---------- input ----------
   const pos = (e) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   const grabRadius = () => Math.max(mobile ? 70 : 90, BR * 5);
-  const nearBall = (p) => !ball.live && ball.alpha > .5 && Math.hypot(p.x - ball.x, p.y - ball.y) < grabRadius();
+  const nearBall = (p) => !benched() && !ball.live && ball.alpha > .5 && Math.hypot(p.x - ball.x, p.y - ball.y) < grabRadius();
 
   canvas.addEventListener('touchstart', (e) => {
     const t = e.touches[0]; const r = canvas.getBoundingClientRect();
@@ -227,7 +227,7 @@
   window.addEventListener('keydown', (e) => {
     if (e.code !== 'Space' || (e.target.closest && e.target.closest('input,textarea,button,a'))) return;
     const r = court.getBoundingClientRect();
-    if (r.bottom < 100 || ball.live) return;
+    if (r.bottom < 100 || ball.live || benched()) return;
     e.preventDefault();
     const target = hoops.find(h => !unlocked.has(h.id)) || hoops[Math.floor(Math.random() * hoops.length)];
     const v = solveShot(target);
@@ -335,8 +335,24 @@
 
   // escalating trash talk for consecutive misses; resets on any bucket
   const HECKLES = ['Almost!', 'Get the form right.', 'Okay, what is going on?', 'OH MY GOODNESS, VALENTINE!'];
-  let misses = 0, heckleMsg = null;
+  let misses = 0, heckleMsg = null, timeoutUntil = 0;
+  const TIMEOUT_AT = 10, TIMEOUT_MS = 30000;
+  const toEl = document.getElementById('timeout'), toLeft = document.getElementById('timeoutLeft');
+  function benched() { return Date.now() < timeoutUntil; }
+  function timeOut() {
+    timeoutUntil = Date.now() + TIMEOUT_MS;
+    heckleMsg = null; aim = null;
+    if (toEl) toEl.hidden = false;
+    const tick = () => {
+      const left = Math.ceil((timeoutUntil - Date.now()) / 1000);
+      if (left > 0) { if (toLeft) toLeft.textContent = left; setTimeout(tick, 250); return; }
+      if (toEl) toEl.hidden = true;
+      misses = 0;
+    };
+    tick();
+  }
   function heckle() {
+    if (misses >= TIMEOUT_AT) { timeOut(); return; }
     const lvl = Math.min(misses, HECKLES.length) - 1;
     heckleMsg = { text: HECKLES[lvl], lvl, t: 0 };
     if (lvl === HECKLES.length - 1) {
@@ -621,7 +637,7 @@
 
   // small API for the rest of the page (and for testing)
   window.Hoops = { solveShot: (id) => {
-    const h = hoops.find(x => x.id === id); if (!h || ball.live) return false;
+    const h = hoops.find(x => x.id === id); if (!h || ball.live || benched()) return false;
     const v = solveShot(h); if (!v) return false;
     ball.vx = v.x; ball.vy = v.y; ball.live = true; ball.age = 0; shot = { scored: new Set(), touched: false }; hasShot = true; start(); return true;
   }, simulate: (x, dragX, dragY) => {
