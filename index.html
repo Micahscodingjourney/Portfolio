@@ -1,100 +1,290 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Personal Portfolio</title>
-    <link rel="stylesheet" href="styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="icon" href="siena.jpg" type="image/jpeg" sizes="32x32">
-    <link rel="shortcut icon" href="siena.jpg" type="image/jpeg">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Micah Fossett · Software Engineer</title>
+  <meta name="description" content="Micah Fossett: software engineer building AI tools people actually use. UVA CS '26. Shoot some hoops to explore.">
+  <meta property="og:title" content="Micah Fossett · Software Engineer">
+  <meta property="og:description" content="Shoot a hoop to explore my work, experience, and life off the court.">
+  <meta property="og:image" content="https://unpodimicah.com/assets/og.jpg">
+  <meta name="theme-color" content="#0d0c0a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23e8622a'/%3E%3Cpath d='M4 50h92M50 4v92M18 18c18 18 18 46 0 64M82 18c-18 18-18 46 0 64' stroke='%230d0c0a' stroke-width='5' fill='none'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <header>
-        <nav>
-            <div class="logo">MF</div>
-            <ul>
-                <li><a href="#hero">Home</a></li>
-                <li><a href="#about">About</a></li>
-                <li><a href="#portfolio">Work</a></li>
-                <li><a href="#contact">Contact</a></li>
-            </ul>
-        </nav>
-    </header>
+  <a class="skip" href="#about">Skip the game, show me the site</a>
 
-    <section id="hero">
-        <div class="hero-content">
-            <h1>Hey There, I'm Micah 👋</h1>
-            <p>Here is a bit about me!</p>
-            <a href="#about" class="cta-button">Explore</a>
+  <header class="nav" id="nav">
+    <a href="#court" class="nav__mark" aria-label="Back to the court">
+      <span class="nav__ball" aria-hidden="true"></span>MF
+    </a>
+    <nav aria-label="Primary">
+      <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#work">Work</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#offcourt">Off&nbsp;court</a></li>
+        <li><a href="#contact" class="nav__cta">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- ============ THE COURT ============ -->
+  <section id="court" class="court" aria-label="Interactive basketball game">
+    <canvas id="game" aria-hidden="true"></canvas>
+
+    <div class="court__intro">
+      <p class="eyebrow"><span class="dot"></span>Software engineer · UVA CS ’26</p>
+      <h1>Micah Fossett<br><em>builds things</em> people<br>actually use.</h1>
+      <p class="court__how"><span class="kbd">drag</span> the ball back, aim, release.<br>Each hoop opens a different part of me.</p>
+    </div>
+
+    <div class="scoreboard" aria-live="polite">
+      <div class="scoreboard__cell"><span class="label">PTS</span><span id="pts" class="num">00</span></div>
+      <div class="scoreboard__cell"><span class="label">STREAK</span><span id="streak" class="num">0</span></div>
+      <div class="scoreboard__cell"><span class="label">UNLOCKED</span><span id="unlocked" class="num">0/4</span></div>
+      <button id="mute" class="scoreboard__btn" aria-label="Toggle sound" aria-pressed="false">SND ON</button>
+    </div>
+
+    <ul class="court__fallback" aria-label="Or jump straight to a section">
+      <li><button data-open="about">01 · Who I am</button></li>
+      <li><button data-open="work">02 · What I build</button></li>
+      <li><button data-open="experience">03 · Where I’ve been</button></li>
+      <li><button data-open="offcourt">04 · Off the court</button></li>
+    </ul>
+
+    <a href="#about" class="court__scroll" aria-label="Scroll to content">scroll<span></span></a>
+  </section>
+
+  <!-- Unlock drawer -->
+  <aside id="drawer" class="drawer" aria-hidden="true" aria-labelledby="drawerTitle">
+    <div class="drawer__inner">
+      <p class="drawer__kicker" id="drawerKicker">Bucket! · 01</p>
+      <h2 class="drawer__title" id="drawerTitle"></h2>
+      <div class="drawer__body" id="drawerBody"></div>
+      <div class="drawer__actions">
+        <a href="#about" class="btn btn--solid" id="drawerGo">Read the full section</a>
+        <button class="btn" id="drawerClose">Keep shooting</button>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- marquee -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <span>TypeScript</span><i>●</i><span>React</span><i>●</i><span>Python</span><i>●</i><span>Java</span><i>●</i><span>LLM tooling</span><i>●</i><span>Agent governance</span><i>●</i><span>Next.js</span><i>●</i><span>Supabase</span><i>●</i><span>Cloud</span><i>●</i><span>Machine learning</span><i>●</i>
+        <span>TypeScript</span><i>●</i><span>React</span><i>●</i><span>Python</span><i>●</i><span>Java</span><i>●</i><span>LLM tooling</span><i>●</i><span>Agent governance</span><i>●</i><span>Next.js</span><i>●</i><span>Supabase</span><i>●</i><span>Cloud</span><i>●</i><span>Machine learning</span><i>●</i>
+      </div>
+    </div>
+
+    <!-- ============ 01 ABOUT ============ -->
+    <section id="about" class="section about">
+      <div class="section__head reveal">
+        <span class="section__num">01</span>
+        <h2>Who I am</h2>
+      </div>
+      <div class="about__grid">
+        <figure class="about__photo reveal">
+          <img src="assets/profile.webp" alt="Portrait of Micah Fossett" width="660" height="760" loading="lazy">
+          <figcaption>Micah, probably thinking about pasta.</figcaption>
+        </figure>
+        <div class="about__text reveal">
+          <p class="lead">I’m a software engineer who just finished a B.S. in Computer Science <em>with Distinction</em> at the University of Virginia. I like the space where technology meets people: tools that make a hard thing feel obvious.</p>
+          <p>My senior thesis is an AI auditor for historical genealogy records, built to help families find the names and dates history left out. I contribute to Microsoft’s open-source Agent Governance Toolkit, and I’ve shipped software at Morgan Stanley, PwC, AT&amp;T and Bain.</p>
+          <p>I’m happiest building end to end: the data model, the API, and the little interaction that makes someone smile. Like, say, a basketball game on a résumé.</p>
+          <dl class="facts">
+                        <div><dt>Studied</dt><dd>UVA · CS, B.S. with Distinction</dd></div>
+            <div><dt>Stack</dt><dd>TypeScript · React · Python · Java</dd></div>
+            <div><dt>Status</dt><dd><span class="dot dot--live"></span>Open to conversations</dd></div>
+          </dl>
         </div>
+      </div>
     </section>
 
-    <section id="about">
-        <div class="container">
-            <h2>About Me</h2>
-            <div class="about-content">
-                <img src="profile.jpg" alt="Profile Picture" class="profile-img">
-                <div class="about-text">
-                    <p>Hey! I'm a fourth-year Computer Science student at the University of Virginia, excited about blending tech with business and new adventures. I just got back from an awesome semester in Siena, Italy, a place I've loved since I was a kid, and it's got me hooked on exploring new spots and trying cool foods.</p>
-                    <p>I've worked on neat projects, from machine learning and cloud development to diving into blockchain at places like Morgan Stanley and PwC. I'm always curious about the latest tech and economic trends, ready to learn and build something fresh.</p>
-                    <p>When I'm not coding, you'll find me reading (The Autobiography of a Yogi is my current vibe), listening to soul jazz (I used to play the sax!), or trying new food. Wanna chat about tech, travel, or food finds? Please reach out. I'd love to share my resume or just talk!</p>
-                    <div class="about-grid">
-                        <div class="about-item">
-                            <h3>Some Skills</h3>
-                            <p>Machine Learning, Cloud Development, Blockchain, Java, Python, HTML, CSS, JavaScript, React, Node.js</p>
-                        </div>
-                        <div class="about-item">
-                            <h3>Experience</h3>
-                            <p>Previously at Morgan Stanley, AT&T, Bain, PwC and more</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <!-- ============ 02 WORK ============ -->
+    <section id="work" class="section work">
+      <div class="section__head reveal">
+        <span class="section__num">02</span>
+        <h2>What I build</h2>
+      </div>
+
+      <article class="project project--feature reveal">
+        <div class="project__visual project__visual--gen" aria-hidden="true">
+          <div class="gen-doc">
+            <p class="gen-doc__line">Census, 1870 · Albemarle Co.</p>
+            <p class="gen-doc__line"><mark class="m1">“infant”</mark> · age <mark class="m2">abt. 3</mark></p>
+            <p class="gen-doc__line">Mother: <mark class="m3">unnamed</mark></p>
+            <p class="gen-doc__line">Father: Thomas, b. <mark class="m2">18??</mark></p>
+            <div class="gen-doc__tags"><span>👤 Missing name</span><span>📅 Date gap</span><span>🌿 Lineage gap</span></div>
+          </div>
         </div>
+        <div class="project__info">
+          <p class="project__meta">Senior thesis · 2026</p>
+          <h3>Genealogy Record Auditor</h3>
+          <p>Paste a census record, church register, or Freedmen’s Bureau document and get a structured audit of missing names, date gaps, lineage breaks and contradictions, followed by a personalized research roadmap that points to real archives.</p>
+          <ul class="tags"><li>React</li><li>TypeScript</li><li>Vite</li><li>Tailwind</li><li>Claude API</li></ul>
+          <a class="link" href="https://github.com/Micahscodingjourney/genealogy-audit-tool" target="_blank" rel="noopener">View on GitHub ↗</a>
+        </div>
+      </article>
+
+      <div class="work__grid">
+        <article class="project reveal">
+          <div class="project__visual project__visual--lingua" aria-hidden="true">
+            <span class="kana">あ</span>
+            <ol class="steps"><li>見る</li><li>なぞる</li><li>書く</li><li>読む</li><li>探す</li></ol>
+          </div>
+          <p class="project__meta">iOS + web · 2026</p>
+          <h3>Lingua</h3>
+          <p>Learn Japanese by writing it stroke by stroke, then finding it in the wild on real menus and signs. Kana through 2,211 kanji with dual spaced-repetition cards.</p>
+          <ul class="tags"><li>Next.js</li><li>Supabase</li><li>Capacitor</li></ul>
+          <a class="link" href="https://github.com/Micahscodingjourney/lingua" target="_blank" rel="noopener">View on GitHub ↗</a>
+        </article>
+
+        <article class="project reveal">
+          <div class="project__visual project__visual--oss" aria-hidden="true">
+<pre><span class="c">// policy.yaml</span>
+<span class="k">deny</span>: mcp.scan
+  <span class="k">reason</span>: <span class="s">"names the text</span>
+<span class="s">   that triggered it"</span>
+<span class="ok">✓ merged #4353</span>
+<span class="ok">✓ merged #4336</span></pre>
+          </div>
+          <p class="project__meta">Open source</p>
+          <h3>Microsoft Agent Governance Toolkit</h3>
+          <p>Contributor to runtime policy enforcement, identity and audit for AI agents. Made MCP scan denials explain themselves, and fixed the v5 breaking-change guidance.</p>
+          <ul class="tags"><li>Python</li><li>AI agents</li><li>Security</li></ul>
+          <a class="link" href="https://github.com/microsoft/agent-governance-toolkit/pull/4353" target="_blank" rel="noopener">See the PRs ↗</a>
+        </article>
+
+        <article class="project reveal">
+          <div class="project__visual project__visual--img">
+            <img src="assets/spiritual.webp" alt="Screenshot of the Spiritual Texts search tool" loading="lazy" width="1200" height="615">
+          </div>
+          <p class="project__meta">Full stack · AI search</p>
+          <h3>Spiritual Texts Explorer</h3>
+          <p>Semantic search and side-by-side comparison across seven major spiritual traditions, with AI-guided cross-cultural exploration.</p>
+          <ul class="tags"><li>FastAPI</li><li>Angular</li><li>Embeddings</li></ul>
+        </article>
+
+        <article class="project reveal">
+          <div class="project__visual project__visual--img">
+            <img src="assets/research.webp" alt="Screenshot of Research Hub" loading="lazy" width="1200" height="590">
+          </div>
+          <p class="project__meta">Team project · Dec 2024</p>
+          <h3>Research Hub</h3>
+          <p>A collaborative research management platform for academic and corporate teams, with Google OAuth and cloud file storage.</p>
+          <ul class="tags"><li>Django</li><li>Python</li><li>Bootstrap 5</li></ul>
+        </article>
+      </div>
     </section>
 
-    <section id="portfolio">
-        <div class="container">
-            <h2>Personal Projects</h2>
-            <div class="portfolio-grid">
-                <div class="portfolio-item">
-                    <img src="Spiritual_Texts.png" alt="Spiritual Texts Tool">
-                    <h3>Spiritual Texts & AI Search/Comparison Tool</h3>
-                    <p>A web application for semantic search and comparison across seven major spiritual traditions, built with FastAPI backend and Angular frontend, featuring AI-driven cross-cultural exploration. Work in progress.</p>
-                </div>
-                <div class="portfolio-item">
-                    <img src="Research_Hub.png" alt="Research Hub">
-                    <h3>Research Hub | Completed: December 2024</h3>
-                    <p>A collaborative research management platform built with Django, Python, Bootstrap 5, Google OAuth, and cloud storage solutions for academic and corporate research teams.</p>
-                </div>
-            </div>
-        </div>
+    <!-- ============ 03 EXPERIENCE ============ -->
+    <section id="experience" class="section experience">
+      <div class="section__head reveal">
+        <span class="section__num">03</span>
+        <h2>Where I’ve been</h2>
+      </div>
+      <ol class="timeline">
+        <li class="reveal">
+          <span class="timeline__org">Microsoft · Open source</span>
+          <span class="timeline__role">Contributor, Agent Governance Toolkit</span>
+          <p>Merged fixes to policy targeting guidance and the Claude Code plugin’s MCP scan denials, with regression tests.</p>
+        </li>
+        <li class="reveal">
+          <span class="timeline__org">Morgan Stanley</span>
+          <span class="timeline__role">Software Engineering Intern · Trading systems</span>
+          <p>Worked on engineering for trading systems, and explored blockchain applications in finance.</p>
+        </li>
+        <li class="reveal">
+          <span class="timeline__org">PwC</span>
+          <span class="timeline__role">Software Engineering Intern · Salesforce</span>
+          <p>Built on a Salesforce implementation for a client engagement.</p>
+        </li>
+        <li class="reveal">
+          <span class="timeline__org">AT&amp;T · Bain</span>
+          <span class="timeline__role">Earlier internships &amp; programs</span>
+          <p>Cloud, machine learning, and the business side of technology.</p>
+        </li>
+        <li class="reveal">
+          <span class="timeline__org">University of Virginia</span>
+          <span class="timeline__role">B.S. Computer Science, with Distinction · 2026</span>
+          <p>Plus a semester abroad in Siena, Italy, a city I’ve loved since I was a kid.</p>
+        </li>
+      </ol>
+      <p class="experience__more reveal"><a class="link" href="https://www.linkedin.com/in/micahfossett/" target="_blank" rel="noopener">Full history on LinkedIn ↗</a></p>
     </section>
 
-    <section id="contact">
-        <div class="container">
-            <h2>Get In Touch</h2>
-            <form>
-                <input type="text" placeholder="Name" required>
-                <input type="email" placeholder="Email" required>
-                <textarea placeholder="Message" required></textarea>
-                <button type="submit">Send Message</button>
-            </form>
+    <!-- ============ 04 OFF COURT ============ -->
+    <section id="offcourt" class="section offcourt">
+      <div class="section__head reveal">
+        <span class="section__num">04</span>
+        <h2>Off the court</h2>
+      </div>
+      <div class="bento">
+        <figure class="bento__tile bento__tile--siena reveal">
+          <img src="assets/siena.webp" alt="Siena, Italy" loading="lazy" width="1400" height="788">
+          <figcaption><strong>Siena, Italy</strong> · studied abroad here, and came home hooked on exploring.</figcaption>
+        </figure>
+        <div class="bento__tile bento__tile--sax reveal">
+          <span class="bento__icon" aria-hidden="true">🎷</span>
+          <h3>Soul jazz on repeat</h3>
+          <p>I used to play the sax. These days I just listen, loudly.</p>
+          <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         </div>
+        <div class="bento__tile bento__tile--book reveal">
+          <span class="bento__icon" aria-hidden="true">📖</span>
+          <h3>Currently reading</h3>
+          <p><em>Autobiography of a Yogi</em>, Paramahansa Yogananda</p>
+        </div>
+        <figure class="bento__tile bento__tile--kotor reveal">
+          <img src="assets/kotor.webp" alt="Bay of Kotor, Montenegro" loading="lazy" width="1024" height="737">
+          <figcaption><strong>Kotor, Montenegro</strong> · always chasing the next new place.</figcaption>
+        </figure>
+        <div class="bento__tile bento__tile--food reveal">
+          <span class="bento__icon" aria-hidden="true">🍜</span>
+          <h3>Will travel for food</h3>
+          <p>Send me your best hole-in-the-wall spot and I’ll go.</p>
+        </div>
+      </div>
     </section>
 
-    <footer>
-        <p>&copy; 2025 Micah Fossett. All rights reserved.</p>
-        <div class="social-links">
-            <a href="https://linkedin.com/in/micahfossett" target="_blank" aria-label="LinkedIn">
-                <i class="fab fa-linkedin"></i>
-            </a>
-        </div>
-    </footer>
+    <!-- ============ CONTACT ============ -->
+    <section id="contact" class="section contact">
+      <div class="contact__inner">
+        <p class="eyebrow"><span class="dot dot--live"></span>Final buzzer</p>
+        <h2 class="contact__title">Let’s build<br><em>something.</em></h2>
+        <p class="contact__sub">Recruiting, a project, or a restaurant recommendation, I’d love to hear it.</p>
+        <form id="contactForm" class="form" novalidate>
+          <label><span>Name</span><input name="user_name" type="text" autocomplete="name" required></label>
+          <label><span>Email</span><input name="user_email" type="email" autocomplete="email" required></label>
+          <label class="form__full"><span>Message</span><textarea name="message" rows="4" required></textarea></label>
+          <button type="submit" class="btn btn--solid btn--big">Send it ↗</button>
+          <p class="form__status" id="formStatus" role="status"></p>
+        </form>
+        <ul class="socials">
+          <li><a href="https://www.linkedin.com/in/micahfossett/" target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://github.com/Micahscodingjourney" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="#court">Shoot again ↑</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
-    <script src="script.js"></script>
+  <footer class="footer">
+    <span>© <span id="year">2026</span> Micah Fossett</span>
+    <span id="best">Best: 0 pts</span>
+    <span>Hand-built, no frameworks. Physics included.</span>
+  </footer>
+
+  <div class="grain" aria-hidden="true"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
+  <script src="game.js" defer></script>
+  <script src="script.js" defer></script>
 </body>
 </html>
