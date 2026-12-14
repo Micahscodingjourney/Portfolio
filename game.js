@@ -334,7 +334,8 @@
   let fadeOut = 0;
 
   // escalating trash talk for consecutive misses; resets on any bucket
-  const HECKLES = ['Almost!', 'Get the form right.', 'Okay, what is going on?', 'OH MY GOODNESS, VALENTINE!'];
+  const HECKLES = ['Almost!', 'Get the form right.', 'Okay, what is going on?', 'OKAY, WHAT IS GOING ON?!', 'OH MY GOODNESS, VALENTINE!'];
+  const HECKLE_CREDIT = '(Adam Amin, Bulls broadcast)';
   let misses = 0, heckleMsg = null, timeoutUntil = 0;
   const TIMEOUT_AT = 10, TIMEOUT_MS = 30000;
   const toEl = document.getElementById('timeout'), toLeft = document.getElementById('timeoutLeft');
@@ -372,10 +373,10 @@
     const pop = Math.min(1, m.t / .18), scale = .6 + .4 * pop + (m.t < .3 ? Math.sin(m.t / .3 * Math.PI) * .08 : 0);
     const alpha = m.t > life - .4 ? (life - m.t) / .4 : 1;
     const big = m.lvl === HECKLES.length - 1;
-    let size = (big ? 46 : 30 + m.lvl * 3) * Math.max(.8, S);
+    let size = (big ? 50 : 30 + m.lvl * 3) * Math.max(.8, S);
     ctx.font = `700 ${size}px "Inter Tight", sans-serif`;
     let w = ctx.measureText(m.text).width;
-    if (w > W - 40) { size *= (W - 40) / w; ctx.font = `700 ${size}px "Inter Tight", sans-serif`; w = W - 40; }
+    if (w > W - 64) { size *= (W - 64) / w; ctx.font = `700 ${size}px "Inter Tight", sans-serif`; w = W - 64; }
     const cx = mobile ? W / 2 : hoops.reduce((a, h) => a + h.cx, 0) / hoops.length;
     const x = Math.max(w * .55 + 24, Math.min(W - w * .55 - 24, cx));
     const y = FLOOR - 70 * S - (big ? Math.sin(m.t * 20) * 3 : 0);
@@ -388,6 +389,11 @@
     ctx.strokeText(m.text, 0, 0);
     ctx.fillStyle = big ? COLORS.orange : COLORS.paper;
     ctx.fillText(m.text, 0, 0);
+    if (big) {
+      ctx.font = `500 ${Math.round(12 * Math.max(.9, S))}px "JetBrains Mono", monospace`;
+      ctx.lineWidth = 4; ctx.strokeText(HECKLE_CREDIT, 0, size * .78);
+      ctx.fillStyle = COLORS.paper; ctx.fillText(HECKLE_CREDIT, 0, size * .78);
+    }
     ctx.restore();
   }
 
