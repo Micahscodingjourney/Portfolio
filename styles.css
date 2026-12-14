@@ -128,6 +128,15 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
 .court__scroll span { width: 1px; height: 36px; background: linear-gradient(var(--orange), transparent); animation: drip 1.8s infinite; transform-origin: top; }
 @keyframes drip { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
 
+/* ---------------- Time out ---------------- */
+.timeout { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; padding: 24px; background: rgba(13, 12, 10, .72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fadein .4s var(--ease); }
+.timeout[hidden] { display: none; }
+.timeout__card { max-width: 520px; text-align: center; background: var(--paper); color: var(--ink); border-radius: 22px; padding: 34px 30px 26px; box-shadow: 0 30px 80px rgba(0, 0, 0, .55); }
+.timeout__kicker { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--orange); }
+.timeout__msg { font-family: var(--serif); font-size: clamp(28px, 4vw, 40px); line-height: 1.08; margin: 12px 0 22px; }
+.timeout__clock { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 16px; font-variant-numeric: tabular-nums; }
+@keyframes fadein { from { opacity: 0; } }
+
 /* ---------------- Drawer ---------------- */
 .drawer {
   position: fixed; z-index: 60; right: 16px; bottom: 16px; top: auto;
