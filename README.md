@@ -1,53 +1,36 @@
-# Personal Portfolio
+# unpodimicah.com
 
-A sleek, minimalist personal portfolio website inspired by Aesop's design philosophy, featuring a Porsche-inspired olive green color scheme.
+Personal portfolio of Micah Fossett. The hero is a playable basketball court:
+drag the ball back, aim, and release. Each hoop unlocks a different part of the site.
 
-## Features
+| Hoop | Unlocks |
+|---|---|
+| 01 · Who I am (2 pt) | About |
+| 02 · What I build (2 pt) | Projects |
+| 03 · Where I've been (3 pt) | Experience |
+| 04 · Off the court (3 pt, moving) | Life outside work |
 
-- **Responsive Design**: Optimized for all devices
-- **Smooth Animations**: Fade-in effects and smooth scrolling
-- **Contact Form**: Functional email sending via EmailJS
-- **Elegant Typography**: Playfair Display and Inter fonts
-- **Monochrome Theme**: Olive green palette for a sophisticated look
+Swishes (no rim touched) are worth +1, and a streak of 3+ is "on fire" for another +1.
+Press <kbd>Space</kbd> on the court for an auto-aimed practice shot. Best score is saved locally.
 
-## Technologies Used
+## Stack
 
-- HTML5
-- CSS3
-- JavaScript
-- EmailJS for contact form
-- Font Awesome for icons
+Plain HTML, CSS and JavaScript, no build step. Hosted on GitHub Pages (see `CNAME`).
 
-## Screenshots
+- `index.html`: page structure and content
+- `styles.css`: design system (ink / paper / orange, Instrument Serif + Inter Tight + JetBrains Mono)
+- `game.js`: canvas physics game (sub-stepped collisions, rim/backboard bounces, net animation, WebAudio sounds)
+- `script.js`: unlock drawer, scroll reveals, nav, EmailJS contact form
+- `assets/`: optimized WebP images and the social share image
 
-![Portfolio Screenshot](./screenshot.png)
+## Run locally
 
-## Setup Instructions
+```bash
+python3 -m http.server 8000
+# open http://localhost:8000
+```
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/Micahscodingjourney/Portfolio.git
-   cd Portfolio
-   ```
+## Editing
 
-2. Open `index.html` in your browser to view the site locally.
-
-3. To deploy:
-   - Push to GitHub
-   - Enable GitHub Pages in repository settings
-   - Your site will be live at `https://micahscodingjourney.github.io/Portfolio/`
-
-## Customization
-
-- **Content**: Edit text in `index.html`
-- **Styling**: Modify `styles.css` for colors, fonts, etc.
-- **Images**: Replace `profile.jpg`, `kotor.jpg`, and project images
-- **Email**: Update EmailJS credentials in `script.js`
-
-## Contact
-
-Feel free to reach out via the contact form or connect on [LinkedIn](https://linkedin.com/in/micahfossett).
-
----
-
-Built with ❤️ by Micah Fossett
+- Copy lives in `index.html`; the short "unlocked" blurbs live in `SECTIONS` in `script.js`.
+- Hoop positions are in `HOOPS_DESKTOP` / `HOOPS_MOBILE` in `game.js` (fractions of the court size).
